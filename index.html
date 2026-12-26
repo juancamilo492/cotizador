@@ -11,8 +11,8 @@
 <style>
 /* Layout: panel lateral tipo app de movilidad (pasos del viaje) + mapa a pantalla completa; en móvil el mapa va arriba solo en el paso 1 y luego se oculta para dejar espacio al formulario. */
 :root{
-  --brand:#14a37f;          /* color principal de la empresa (cambia por marca) */
-  --brand-2:#2e4f6e;        /* color secundario de la empresa */
+  --brand:#5b4bd6;          /* color principal de la empresa (cambia por marca) */
+  --brand-2:#2b2540;        /* color secundario de la empresa */
   --brand-strong:color-mix(in srgb, var(--brand) 80%, #000);
   --brand-soft:color-mix(in srgb, var(--brand) 10%, #fff);
   --brand-line:color-mix(in srgb, var(--brand) 35%, #fff);
@@ -592,7 +592,7 @@ function defaultVehicles(){ return [
 function defaultSur(){ return {night:15,holiday:20,rough:25,empty:50,freeWait:2}; }
 
 function defaultTenants(){ return {
-  demo:{id:'demo',name:'Tu Empresa',demo:true,c1:'#14a37f',c2:'#2e4f6e',wa:'',region:'med',
+  demo:{id:'demo',name:'Tu Empresa',demo:true,c1:'#5b4bd6',c2:'#2b2540',wa:'',region:'med',
     base:{label:'Terminal del Sur',sub:'Medellín',lat:6.2163,lon:-75.5886},destIdx:1,
     vehicles:defaultVehicles(),s:defaultSur()},
   enrutamos:{id:'enrutamos',name:'Enrutamos',demo:false,c1:'#14a37f',c2:'#2e4f6e',wa:'573002888600',region:'med',
@@ -618,6 +618,7 @@ const KEY = 'tramo-cotizador-demo-v1';
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ const d = JSON.parse(raw); if(d && d.tenants && d.tenants.enrutamos){
     if(!d.tenants.demo){ d.tenants=Object.assign({demo:defaultTenants().demo},d.tenants); d.current='demo'; }
+    const dm=d.tenants.demo; if(dm.c1==='#14a37f' && dm.c2==='#2e4f6e'){ dm.c1='#5b4bd6'; dm.c2='#2b2540'; } // paleta anterior guardada en el navegador
     return d; } } }catch(e){}
   return {tenants:defaultTenants(),current:'demo',leads:{}};
 }
@@ -732,10 +733,11 @@ async function updateRoute(){
   renderRouteStat(); recalc();
 }
 function fitRoute(){
+  const box = $('#map');
   const size = map.getSize();
-  if(!st.route || !size.x || !size.y) return; // mapa oculto: se ajusta al volver a mostrarlo
+  if(!st.route || !box.offsetWidth || !size.x || !size.y) return; // mapa oculto: se ajusta al volver a mostrarlo
   const small = size.y<360;
-  map.fitBounds(L.latLngBounds(st.route.coords),{paddingTopLeft:small?[30,66]:[60,60],paddingBottomRight:small?[56,30]:[60,60],maxZoom:14});
+  map.fitBounds(L.latLngBounds(st.route.coords),{paddingTopLeft:small?[30,66]:[60,60],paddingBottomRight:small?[56,30]:[60,60],maxZoom:14,animate:false});
 }
 function refreshMap(){ map.invalidateSize(); fitRoute(); }
 function fmtDur(min){ const h=Math.floor(min/60), m=Math.round(min%60); return h? h+' h '+(m? m+' min':'') : m+' min'; }
